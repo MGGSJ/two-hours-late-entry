@@ -1,29 +1,37 @@
-"""Two Hours Late, One Perfect Excuse entry.
+"""Two-hours-late entry: one excuse text fired off to the boss.
 
-Writes the entry line to /output/entry.txt, as required by the
-competition harness (program/v1).
+The brief caps the message below twenty-five words. The program
+stores it in /output/entry.txt for the competition harness.
 """
 import os
 
-LINE = "Sorry—my neighbor's parrot learned my alarm sound, snoozed me twice, then demanded breakfast. I'm leaving now, dignity pending."
+MESSAGE_PARTS = [
+    "Sorry—my neighbor's parrot learned my alarm sound,",
+    "snoozed me twice, then demanded breakfast.",
+    "I'm leaving now, dignity pending.",
+]
 
 
-def write_entry(path: str) -> None:
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
+def compose() -> str:
+    text = " ".join(MESSAGE_PARTS)
+    words = text.split()
+    assert len(words) < 25, f"excuse ran to {len(words)} words"
+    assert "http" not in text
+    assert text == text.strip()
+    return text
 
 
-def main() -> None:
-    assert LINE.strip() == LINE and "\n" not in LINE
-    assert "http" not in LINE and "www." not in LINE
-    assert 1 <= len(LINE.split()) <= 25
+def save(text: str) -> None:
     try:
         os.makedirs("/output", exist_ok=True)
-        write_entry("/output/entry.txt")
+        destination = "/output/entry.txt"
+        with open(destination, "w", encoding="utf-8") as handle:
+            handle.write(text + "\n")
     except OSError:
         os.makedirs("output", exist_ok=True)
-        write_entry(os.path.join("output", "entry.txt"))
+        with open("output/entry.txt", "w", encoding="utf-8") as handle:
+            handle.write(text + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    save(compose())
